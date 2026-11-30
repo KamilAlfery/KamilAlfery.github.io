@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kamil Alfery</title>
+<meta name="description" content="Kamil Alfery, student of financial mathematics at Charles University. Quantitative finance, probability and statistics, and small tools built along the way.">
+<meta name="author" content="Kamil Alfery">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Kamil Alfery">
+<meta property="og:description" content="Student of financial mathematics at Charles University. Quantitative finance and small tools built along the way.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%88%91%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="shell">
+  <header class="rail">
+    <div class="rail-in">
+      <a class="brand" href="#top">Kamil Alfery</a>
+      <nav aria-label="Sections">
+        <a href="#about">About</a>
+        <a href="#tools">Tools</a>
+        <a href="#thesis">Thesis</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="content" id="top">
+    <section class="hero">
+      <h1>Kamil<br>Alfery</h1>
+      <p class="lead">I study <strong>financial mathematics</strong> at the Faculty of Mathematics and Physics, Charles University. I like probability, statistics and the numerical side of finance, and I build small tools to understand them better.</p>
+      <div class="actions">
+        <a class="btn primary" href="mailto:p.kamilalfery@gmail.com">Email me</a>
+        <a class="btn" href="#tools">See the tools</a>
+      </div>
+
+      <figure class="divergence">
+        <svg id="hero-bars" viewBox="0 0 560 200" role="img" aria-label="Two probability distributions, P as outlined bars and Q as filled bars. Q drifts slowly and the distance between them is shown below."></svg>
+        <figcaption>
+          <span>Two distributions, P outlined and Q filled</span>
+          <span>KL(P&#8214;Q) = <output id="hero-kl" aria-live="off">0.000</output></span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="about">
+      <h2>About</h2>
+      <div class="prose">
+        <p>My coursework covers probability theory, mathematical statistics, numerical mathematics, linear algebra, calculus, financial mathematics and machine learning. I am working towards my state final exams.</p>
+        <p>I am interested in quantitative finance and trading, and I write code to test ideas rather than only read about them. The tools below started as exercises and grew into things I wanted to use.</p>
+      </div>
+    </section>
+
+    <section class="block" id="tools">
+      <h2>Tools</h2>
+      <ul class="tools">
+        <li>
+          <a class="tool-link" href="rebalancing/index.html">
+            <span class="tool-name">Portfolio rebalancing</span>
+            <p>Upload a CSV of client portfolios. It shows who has drifted from target, what to buy and sell, what the trades cost in fees and tax, and when it pays to wait for a deposit or a tax exemption.</p>
+          </a>
+        </li>
+        <li>
+          <a class="tool-link" href="options/index.html">
+            <span class="tool-name">Options calculator</span>
+            <p>Black&ndash;Scholes&ndash;Merton price and Greeks for European options, implied volatility from a market price, and charts of how the value moves with the underlying.</p>
+          </a>
+        </li>
+        <li>
+          <a class="tool-link" href="divergences/index.html">
+            <span class="tool-name">f-divergence explorer</span>
+            <p>Compare two discrete distributions with KL, total variation, Hellinger, chi-square and more, then see how the choice of divergence selects a pricing measure in a one-period market.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="block" id="thesis">
+      <h2>Thesis</h2>
+      <div class="prose">
+        <p>My thesis topic is <em>Applications of f-divergences in finance: discrete models</em>.</p>
+        <p>An f-divergence measures how far one probability distribution is from another. In a market model that gives a principled way to choose among the many risk-neutral measures that no-arbitrage leaves open. The explorer above is a small, interactive version of that idea.</p>
+      </div>
+    </section>
+
+    <section class="block" id="skills">
+      <h2>Skills and coursework</h2>
+      <div class="cols">
+        <div>
+          <h3>Programming</h3>
+          <ul>
+            <li>Python</li>
+            <li>R</li>
+            <li>Wolfram Mathematica</li>
+            <li>JavaScript, HTML and CSS</li>
+            <li>LaTeX</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Mathematics</h3>
+          <ul>
+            <li>Probability theory</li>
+            <li>Mathematical statistics</li>
+            <li>Numerical mathematics</li>
+            <li>Financial mathematics</li>
+            <li>Machine learning</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="contact">
+      <h2>Contact</h2>
+      <p class="contact-big"><a href="mailto:p.kamilalfery@gmail.com">p.kamilalfery@gmail.com</a></p>
+      <div class="actions">
+        <a class="btn" href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/your-handle" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">&copy; 2026 Kamil Alfery</footer>
+  </main>
+</div>
+
+<script src="assets/hero.js"></script>
+</body>
+</html>

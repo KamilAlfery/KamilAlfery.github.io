@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Options calculator | Kamil Alfery</title>
+<meta name="description" content="Black-Scholes-Merton price and Greeks for European options, implied volatility from a market price, and how the value changes with the spot price.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Options calculator</h1>
+  <p class="lead">The Black&ndash;Scholes&ndash;Merton price and Greeks of a European option, implied volatility from a market price, and a chart of how the value moves with the underlying.</p>
+
+  <div class="two-col">
+    <form class="panel" id="form" onsubmit="return false" aria-label="Option inputs">
+      <div class="fields" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+        <div class="field">
+          <label for="type">Option</label>
+          <select id="type"><option value="call">Call</option><option value="put">Put</option></select>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="mode">Solve for</label>
+          <select id="mode"><option value="price">Price from volatility</option><option value="iv">Volatility from price</option></select>
+        </div>
+        <div class="field"><label for="S">Spot price</label><input type="number" id="S" value="100" step="any" min="0"></div>
+        <div class="field"><label for="K">Strike</label><input type="number" id="K" value="105" step="any" min="0"></div>
+        <div class="field"><label for="days">Days to expiry</label><input type="number" id="days" value="180" step="1" min="0"></div>
+        <div class="field"><label for="r">Risk-free rate (%)</label><input type="number" id="r" value="3.5" step="0.05"></div>
+        <div class="field"><label for="q">Dividend yield (%)</label><input type="number" id="q" value="1" step="0.05" min="0"></div>
+        <div class="field" id="vol-field"><label for="sigma">Volatility (%)</label><input type="number" id="sigma" value="25" step="0.5" min="0"></div>
+        <div class="field" id="price-field" hidden><label for="mkt">Market price</label><input type="number" id="mkt" value="6.5" step="any" min="0"></div>
+      </div>
+      <p class="note" style="margin:1rem 0 0">Time is counted as calendar days divided by 365. Rates and yields are continuously compounded.</p>
+    </form>
+
+    <div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section class="tool-section">
+    <h2>Value against the underlying</h2>
+    <div class="fields" style="max-width:20rem;margin-bottom:1rem">
+      <div class="field">
+        <label for="metric">Show</label>
+        <select id="metric">
+          <option value="value">Option value</option>
+          <option value="delta">Delta</option>
+          <option value="gamma">Gamma</option>
+          <option value="vega">Vega</option>
+          <option value="theta">Theta</option>
+        </select>
+      </div>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="chart"></div>
+    <p class="note" id="chart-note"></p>
+  </section>
+
+  <section class="tool-section">
+    <h2>What the numbers mean</h2>
+    <div class="two-col">
+      <h3>The model</h3>
+      <div class="note">
+        <p>The underlying follows a geometric Brownian motion with constant volatility, pays a continuous dividend yield and can be traded without cost. For a European call the price is <em>S e<sup>&minus;qT</sup> N(d<sub>1</sub>) &minus; K e<sup>&minus;rT</sup> N(d<sub>2</sub>)</em>, with <em>d<sub>1</sub> = [ln(S/K) + (r &minus; q + &sigma;&sup2;/2)T] / (&sigma;&radic;T)</em> and <em>d<sub>2</sub> = d<sub>1</sub> &minus; &sigma;&radic;T</em>. The put follows from put&ndash;call parity.</p>
+        <p>Greeks are shown in the units traders use. Vega is the change for one volatility point, theta the change for one calendar day, rho the change for one percentage point of the rate. Delta and gamma are per unit of spot.</p>
+        <p>Implied volatility is the volatility that makes the model price equal the market price. It is found with Newton&rsquo;s method inside a bisection bracket, and it only exists for prices between the no-arbitrage bounds.</p>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:1.5rem">
+      <h3>What it ignores</h3>
+      <p class="note">American exercise, discrete dividends, volatility that changes with strike or time, and transaction costs. Real option prices differ from these numbers for all of those reasons. This is a study tool and not trading advice.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

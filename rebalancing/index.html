@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio rebalancing | Kamil Alfery</title>
+<meta name="description" content="A tool for a portfolio manager: which clients have drifted from target, what to buy and sell, what it costs in fees and tax, and when it pays to wait.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Portfolio rebalancing</h1>
+  <p class="lead">For a portfolio manager with many clients. It shows who has drifted from the target portfolio, what to buy and sell, what the trades cost in fees and tax, and when it pays to wait for a deposit or for a lot to become tax exempt.</p>
+
+  <div class="toolbar">
+    <label class="btn primary" for="file-input" style="cursor:pointer">
+      Upload your CSV
+      <input id="file-input" class="visually-hidden" type="file" accept=".csv,text/csv,text/plain">
+    </label>
+    <button class="btn" id="btn-template" type="button">Download sample CSV</button>
+    <button class="btn" id="btn-orders" type="button">Download orders (CSV)</button>
+    <button class="btn" id="btn-reset-sample" type="button">Use sample data</button>
+  </div>
+  <p class="status-line" id="status" role="status" aria-live="polite"></p>
+
+  <details class="settings">
+    <summary>Rules and parameters</summary>
+    <div class="fields" id="settings"></div>
+    <button class="btn" id="btn-defaults" type="button">Reset to defaults</button>
+  </details>
+
+  <div class="kpis" id="kpis" aria-label="Summary"></div>
+
+  <h2>Client overview</h2>
+  <p class="note">Select a client to see the reasoning, the trades and the tax lots.</p>
+  <div class="table-wrap">
+    <table class="table" id="clients-table">
+      <thead>
+        <tr>
+          <th scope="col">Client</th><th scope="col">Status</th><th scope="col">When</th>
+          <th scope="col" class="num">Assets</th><th scope="col" class="num">Max drift</th>
+          <th scope="col" class="num">Trades</th><th scope="col" class="num">Costs</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <section class="tool-section" id="detail" aria-live="polite"></section>
+
+  <section class="tool-section" id="how">
+    <h2>How the tool decides</h2>
+    <div class="two-col">
+      <div>
+        <h3>What goes in</h3>
+        <p class="note">One CSV with five kinds of rows: a valuation date, the clients, their target weights with current prices, their purchases (one row per lot) and their cash, plus planned deposits and withdrawals. The sample file shows the exact columns. Semicolon-separated files with decimal commas also work.</p>
+        <p class="note">All amounts are in one currency. The currency label above the table is only a label.</p>
+      </div>
+      <ol class="rules">
+        <li><strong>When to act: the 5/25 band.</strong> A holding is out of band when it differs from its target by more than 5 percentage points or by more than 25% of its target weight, whichever is tighter, but never by less than 2 points. A 60% holding gets &plusmn;5 points, a 10% holding &plusmn;2.5. A purely absolute band would let small holdings drift by half their size, a purely relative one would trade large holdings for no reason.</li>
+        <li><strong>Liquidity.</strong> Withdrawals planned in the next 90 days are held back as a cash reserve. Weights are measured on assets without that reserve. If cash does not cover it, the client needs action even without drift, and holdings are sold, largest overweight first.</li>
+        <li><strong>If trading, trade to target.</strong> Once triggered, every holding goes back to its target weight, not just to the edge of the band. Trades below the minimum size (the larger of a fixed amount and a share of assets) are skipped as noise. Trades are in whole units.</li>
+        <li><strong>Deposits first.</strong> If a deposit arrives within 30 days and buying alone with it brings every holding back inside its band, the tool says to wait and shows what to buy on that date. Fewer sales, fewer fees.</li>
+        <li><strong>Tax for individuals.</strong> Lots are sold oldest first (FIFO). A lot held for more than three years is exempt. Gains on taxable lots are netted against losses on taxable lots and taxed at the set rate. Taxable lots with a gain are held: they are sold only when the holding is above target by more than twice its band, and then only down to that edge. The rest of the overweight is corrected with new money, or once the lots become exempt. The exception is a cash shortfall, which sells whatever is needed.</li>
+        <li><strong>Waiting for an exemption.</strong> If every taxable lot the plan would sell becomes exempt within 60 days and waiting saves at least the set amount, the tool recommends waiting and plans the trades for that date.</li>
+        <li><strong>Companies.</strong> No exemption. Gains are taxed at the company rate, so rebalancing happens mostly through deposits.</li>
+        <li><strong>Costs.</strong> A broker fee as a percentage of each trade with a minimum per trade. Every number above can be changed in <em>Rules and parameters</em>.</li>
+      </ol>
+    </div>
+    <div class="two-col" style="margin-top:2rem">
+      <h3>Assumptions</h3>
+      <ul class="note">
+        <li>Prices on the valuation date also hold on the trade date. The tool does not forecast markets.</li>
+        <li>The exemption test runs on the trade date: the first exempt day is the day after the third anniversary of the purchase. Weekends and settlement days are ignored.</li>
+        <li>The fee on a sale is deducted from the gain. Purchase fees are not in the data, so they are not deducted.</li>
+        <li>Only the trades proposed here are considered. Other sales by the client in the same year are unknown to the tool.</li>
+      </ul>
+    </div>
+    <div class="two-col" style="margin-top:1rem">
+      <h3>What it does not do</h3>
+      <ul class="note">
+        <li>It does not connect to a broker. The CSV has to be kept up to date, and on upload the tool only flags suspicious rows, it does not fix them.</li>
+        <li>It has one currency, no currency conversion, no progressive tax rates and no value-based exemption tests. The tax defaults are examples, not advice.</li>
+        <li>It does not check that purchase histories transferred from another broker are correct.</li>
+        <li>Everything runs in your browser. The file you upload is not sent anywhere.</li>
+      </ul>
+    </div>
+    <p class="note" style="margin-top:2rem">The sample data are fictional. This is a study project and not investment or tax advice.</p>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="engine.js"></script>
+<script src="io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>f-divergence explorer | Kamil Alfery</title>
+<meta name="description" content="Measure how far one discrete distribution is from another with KL, total variation, Hellinger, chi-square and more, then use them to pick a martingale measure in a one-period market.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .dist-grid { display: grid; grid-template-columns: 2.2rem 1fr 1fr; gap: 0.4rem 1rem; align-items: center; }
+  .dist-grid .head { font-size: 0.85rem; color: var(--muted); }
+  .dist-grid .idx { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .btn.small { padding: 0.35rem 0.75rem; font-size: 0.88rem; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .market-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem 1rem; }
+  .inf { color: var(--warm); }
+</style>
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>f-divergence explorer</h1>
+  <p class="lead">An f-divergence measures how far a distribution <em>P</em> is from a distribution <em>Q</em>. Move the bars and watch the common ones react, then see how the choice of divergence picks a pricing measure in a small market.</p>
+
+  <section class="tool-section" style="border-top:0;padding-top:0">
+    <h2>Two distributions</h2>
+    <div class="presets" id="presets" role="group" aria-label="Examples"></div>
+    <div class="two-col">
+      <div>
+        <div class="dist-grid" id="dist-grid"></div>
+        <p class="note" style="margin-top:1rem">The sliders are weights. Each distribution is scaled so that its bars add up to one.</p>
+      </div>
+      <div>
+        <div class="legend"><span><i class="swatch p"></i>P</span><span><i class="swatch q"></i>Q</span></div>
+        <div id="bars"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:2rem">
+      <table class="table" id="div-table">
+        <caption>Divergences, using D(P&#8214;Q) = &Sigma; q<sub>i</sub> f(p<sub>i</sub>/q<sub>i</sub>)</caption>
+        <thead><tr><th scope="col">Divergence</th><th scope="col">Generator</th><th scope="col" class="num">D(P&#8214;Q)</th><th scope="col" class="num">D(Q&#8214;P)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="fields" style="max-width:26rem;margin-top:1rem">
+      <div class="field">
+        <label for="alpha">Alpha-divergence, &alpha; = <output id="alpha-out">0.5</output></label>
+        <input type="range" id="alpha" min="-1" max="2" step="0.1" value="0.5">
+        <div class="hint" id="alpha-val"></div>
+      </div>
+    </div>
+    <p class="note">&alpha; = 1 is KL(P&#8214;Q), &alpha; = 0 is KL(Q&#8214;P), &alpha; = &frac12; is four times the squared Hellinger distance and &alpha; = 2 is half the &chi;&sup2; divergence.</p>
+  </section>
+
+  <section class="tool-section">
+    <h2>The generator f</h2>
+    <p class="note">Every f-divergence is the average of a convex function f, taken at the likelihood ratios t = p/q and weighted by q. The line is f, the dots are the five ratios of the distributions above.</p>
+    <div class="fields" style="max-width:20rem;margin:1rem 0">
+      <div class="field"><label for="gen">Divergence</label><select id="gen"></select></div>
+    </div>
+    <div id="gen-chart"></div>
+    <p class="note" id="gen-note"></p>
+  </section>
+
+  <section class="tool-section" id="market">
+    <h2>Which pricing measure? A one-period market</h2>
+    <div class="two-col">
+      <div class="note">
+        <p>A stock moves from 1 to <em>R</em> in one of three states, a bond grows by the risk-free return. With three states and two assets many pricing measures <em>Q</em> exist, and none is singled out by no-arbitrage alone.</p>
+        <p>One way to choose is to take the <em>Q</em> that is closest to the real-world <em>P</em>, in the sense of a chosen f-divergence, among all measures that make the discounted stock a martingale. Different divergences give different measures, and so different prices for the same option.</p>
+      </div>
+      <div class="panel">
+        <div class="market-grid" id="market-inputs"></div>
+      </div>
+    </div>
+    <div id="market-msg" class="status-line warn" role="status"></div>
+    <div class="table-wrap" style="margin-top:1rem">
+      <table class="table" id="market-table">
+        <thead><tr><th scope="col">Measure</th><th scope="col" class="num" id="q1h">State 1</th><th scope="col" class="num" id="q2h">State 2</th><th scope="col" class="num" id="q3h">State 3</th><th scope="col" class="num">Divergence from P</th><th scope="col" class="num" id="price-h">Call price</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="market-note"></p>
+    <details class="settings">
+      <summary>How the measure is found</summary>
+      <div class="note">
+        <p>Minimise <em>D<sub>f</sub>(Q&#8214;P) = &Sigma; p<sub>i</sub> f(q<sub>i</sub>/p<sub>i</sub>)</em> subject to <em>&Sigma; q<sub>i</sub> = 1</em> and <em>&Sigma; q<sub>i</sub> R<sub>i</sub> = 1 + r</em>. The Lagrange conditions give <em>f&prime;(q<sub>i</sub>/p<sub>i</sub>) = a + b R<sub>i</sub></em>, so the likelihood ratio is an explicit function of the stock return. For KL(Q&#8214;P) it is an exponential tilt (the Esscher measure), for the &chi;&sup2; divergence it is linear in R, for the squared Hellinger distance it is the inverse of a square, and for the reverse KL it is the inverse of an affine function. The two constants a and b are found with a damped Newton method. The tests check the constraints, the first-order condition and that no other martingale measure does better.</p>
+        <p>The &chi;&sup2; solution can need a negative probability. Then no strictly positive minimiser exists and the tool says so.</p>
+      </div>
+    </details>
+  </section>
+
+  <p class="note" style="margin-top:2rem">A study tool with made-up numbers, not a pricing or investment recommendation.</p>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
