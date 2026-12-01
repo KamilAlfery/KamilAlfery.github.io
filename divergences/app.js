@@ -122,66 +122,86 @@
 
   // ---------- the market ----------
 
-  const market = { r: 2, ret: [-30, 10, 50], p: [15, 30, 55], strike: 120 };
+  const S1 = { 3: [-30, 10, 50], 4: [-30, -5, 20, 50], 5: [-35, -15, 5, 25, 50], 6: [-40, -20, -5, 10, 30, 55] };
+  const PP = { 3: [15, 30, 55], 4: [10, 25, 35, 30], 5: [10, 20, 30, 25, 15], 6: [8, 15, 25, 25, 17, 10] };
+  const S2 = [25, -15, 20, -5, 35, -10];
+  const market = { r: 2, n: 3, k: 1, ret: [S1[3].slice(), S2.slice(0, 3)], p: PP[3].slice(), strike: 120 };
+
+  function setSize(n, k) {
+    market.n = n; market.k = k;
+    market.ret[0] = S1[n].slice(); market.ret[1] = S2.slice(0, n); market.p = PP[n].slice();
+  }
 
   function buildMarket() {
-    let h = '<div class="field"><label for="m-r">Risk-free return (%)</label><input type="number" id="m-r" step="0.1" value="' + market.r + '"></div>' +
-      '<div class="field"><label for="m-k">Call strike (% of today’s price)</label><input type="number" id="m-k" step="1" min="0" value="' + market.strike + '"></div>';
-    for (let i = 0; i < 3; i++) {
-      h += '<div class="field"><label for="m-ret' + i + '">State ' + (i + 1) + ', stock return (%)</label><input type="number" id="m-ret' + i + '" step="1" value="' + market.ret[i] + '"></div>';
+    const sel = function (id, label, from, to, cur) {
+      let o = ''; for (let v = from; v <= to; v++) o += '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + v + '</option>';
+      return '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + o + '</select></div>';
+    };
+    let h = sel('m-n', 'Number of states', 3, 6, market.n) + sel('m-k', 'Number of stocks', 1, 2, market.k) +
+      '<div class="field"><label for="m-r">Risk-free return (%)</label><input type="number" id="m-r" step="0.1" value="' + market.r + '"></div>' +
+      '<div class="field"><label for="m-strike">Call strike on stock 1 (% of today’s price)</label><input type="number" id="m-strike" step="1" min="0" value="' + market.strike + '"></div>';
+    for (let j = 0; j < market.k; j++) for (let i = 0; i < market.n; i++) {
+      h += '<div class="field"><label for="m-ret' + j + '-' + i + '">State ' + (i + 1) + ', stock ' + (j + 1) + ' return (%)</label><input type="number" id="m-ret' + j + '-' + i + '" step="1" value="' + market.ret[j][i] + '"></div>';
     }
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < market.n; i++) {
       h += '<div class="field"><label for="m-p' + i + '">State ' + (i + 1) + ', probability P (%)</label><input type="number" id="m-p' + i + '" step="1" min="0" value="' + market.p[i] + '"></div>';
     }
     $('market-inputs').innerHTML = h;
-    $('market-inputs').addEventListener('input', function () {
-      const v = function (id) { return parseFloat($(id).value); };
-      market.r = v('m-r'); market.strike = v('m-k');
-      for (let i = 0; i < 3; i++) { market.ret[i] = v('m-ret' + i); market.p[i] = v('m-p' + i); }
-      renderMarket();
-    });
+  }
+
+  function readMarket() {
+    const v = function (id) { return parseFloat($(id).value); };
+    market.r = v('m-r'); market.strike = v('m-strike');
+    for (let j = 0; j < market.k; j++) for (let i = 0; i < market.n; i++) market.ret[j][i] = v('m-ret' + j + '-' + i);
+    for (let i = 0; i < market.n; i++) market.p[i] = v('m-p' + i);
   }
 
   function renderMarket() {
-    const msg = $('market-msg'), body = document.querySelector('#market-table tbody');
-    const ok = isFinite(market.r) && isFinite(market.strike) && market.ret.every(isFinite) && market.p.every(function (x) { return isFinite(x) && x >= 0; });
+    const msg = $('market-msg'), body = document.querySelector('#market-table tbody'), head = document.querySelector('#market-table thead');
+    const rets = market.ret.slice(0, market.k);
+    const ok = isFinite(market.r) && isFinite(market.strike) && rets.every(function (r) { return r.every(isFinite); }) && market.p.every(function (x) { return isFinite(x) && x >= 0; });
     if (!ok || market.p.reduce(function (a, b) { return a + b; }, 0) <= 0) {
       msg.textContent = 'Enter a number for every field. Probabilities cannot be negative and must not all be zero.';
       body.innerHTML = ''; return;
     }
     const p = D.normalize(market.p);
-    const R = market.ret.map(function (x) { return 1 + x / 100; });
+    const R = rets.map(function (row) { return row.map(function (x) { return 1 + x / 100; }); });
     const r = market.r / 100, K = market.strike / 100;
-    if (R.some(function (x) { return x <= 0; })) { msg.textContent = 'A stock return cannot be below −100%.'; body.innerHTML = ''; return; }
-    for (let i = 0; i < 3; i++) $('q' + (i + 1) + 'h').textContent = 'State ' + (i + 1) + ' (' + (market.ret[i] >= 0 ? '+' : '') + market.ret[i] + '%)';
-    $('price-h').textContent = 'Call price, strike ' + market.strike + '%';
+    if (R.some(function (row) { return row.some(function (x) { return x <= 0; }); })) { msg.textContent = 'A stock return cannot be below −100%.'; body.innerHTML = ''; return; }
+    let hh = '<tr><th scope="col">Measure</th>';
+    for (let i = 0; i < market.n; i++) hh += '<th scope="col" class="num">State ' + (i + 1) + '<br><span style="font-weight:400">' + (market.ret[0][i] >= 0 ? '+' : '') + market.ret[0][i] + '%' + (market.k > 1 ? ' / ' + (market.ret[1][i] >= 0 ? '+' : '') + market.ret[1][i] + '%' : '') + '</span></th>';
+    head.innerHTML = hh + '<th scope="col" class="num">Divergence from P</th><th scope="col" class="num">Call price, strike ' + market.strike + '%</th></tr>';
     const call = function (x) { return Math.max(x - K, 0); };
+    const th = 'style="font-weight:500;color:var(--ink);font-size:0.97rem"';
 
     const rows = [];
-    const pPrice = D.priceUnder(p, R, r, call);
-    rows.push('<tr><th scope="row" style="font-weight:500;color:var(--ink);font-size:0.97rem">Real-world P</th>' + p.map(function (x) { return '<td class="num">' + (x * 100).toFixed(2) + '%</td>'; }).join('') +
+    const pPrice = D.priceUnder(p, R[0], r, call);
+    rows.push('<tr><th scope="row" ' + th + '>Real-world P</th>' + p.map(function (x) { return '<td class="num">' + (x * 100).toFixed(2) + '%</td>'; }).join('') +
       '<td class="num"></td><td class="num">' + pPrice.toFixed(4) + '</td></tr>');
 
     const prices = [];
     const names = { kl: 'Minimal KL(Q‖P), the Esscher measure', rkl: 'Minimal KL(P‖Q)', hell: 'Minimal squared Hellinger', chi2: 'Minimal χ²' };
     let firstError = '';
     ['kl', 'rkl', 'hell', 'chi2'].forEach(function (key) {
-      const res = D.minimalMeasure({ p: p, R: R, r: r }, key);
+      const res = D.minimalMeasureMulti({ p: p, R: R, r: r }, key);
       if (!res.ok) {
-        if (!firstError && res.reason === 'arbitrage') firstError = res.message;
-        rows.push('<tr><th scope="row" style="font-weight:500;color:var(--ink);font-size:0.97rem">' + esc(names[key]) + '</th><td colspan="5" class="note">' + esc(res.message || 'No solution.') + '</td></tr>');
+        if (!firstError && res.reason !== 'no-positive-solution') firstError = res.message || '';
+        rows.push('<tr><th scope="row" ' + th + '>' + esc(names[key]) + '</th><td colspan="' + (market.n + 2) + '" class="note">' + esc(res.message || 'No solution.') + '</td></tr>');
         return;
       }
-      const price = D.priceUnder(res.q, R, r, call);
+      const price = D.priceUnder(res.q, R[0], r, call);
       prices.push(price);
-      rows.push('<tr><th scope="row" style="font-weight:500;color:var(--ink);font-size:0.97rem">' + esc(names[key]) + '</th>' + res.q.map(function (x) { return '<td class="num">' + (x * 100).toFixed(2) + '%</td>'; }).join('') +
+      rows.push('<tr><th scope="row" ' + th + '>' + esc(names[key]) + '</th>' + res.q.map(function (x) { return '<td class="num">' + (x * 100).toFixed(2) + '%</td>'; }).join('') +
         '<td class="num">' + res.divergence.toFixed(5) + '</td><td class="num">' + price.toFixed(4) + '</td></tr>');
     });
     body.innerHTML = rows.join('');
-    msg.textContent = firstError;
+    msg.textContent = prices.length === 0 && !firstError ? 'No martingale measure exists for these inputs. A risk-free return of ' + market.r + '% is outside the range the stocks can reach, or one stock dominates the other.' : firstError;
+    const spread = prices.length > 1 ? Math.max.apply(null, prices) - Math.min.apply(null, prices) : NaN;
     $('market-note').textContent = prices.length > 1
-      ? 'Prices of the call under these measures range from ' + Math.min.apply(null, prices).toFixed(4) + ' to ' + Math.max.apply(null, prices).toFixed(4) +
-        '. The real-world price in the first row is not an arbitrage-free price. It ignores risk and is shown only for comparison.'
+      ? (spread < 5e-7
+        ? 'All the measures coincide: with ' + market.n + ' states and ' + market.k + ' stock' + (market.k > 1 ? 's' : '') + ' the market is complete, so the martingale measure is unique and so is the price, ' + prices[0].toFixed(4) + '. '
+        : 'Prices of the call under these measures range from ' + Math.min.apply(null, prices).toFixed(4) + ' to ' + Math.max.apply(null, prices).toFixed(4) + '. ') +
+        'The real-world price in the first row is not an arbitrage-free price. It ignores risk and is shown only for comparison.'
       : '';
   }
 
@@ -193,6 +213,17 @@
     $('gen').addEventListener('change', function (ev) { state.gen = ev.target.value; renderDist(); });
     $('alpha').addEventListener('input', function (ev) { state.alpha = parseFloat(ev.target.value); renderDist(); });
     buildMarket();
+    $('market-inputs').addEventListener('change', function (ev) {
+      if (ev.target.id === 'm-n' || ev.target.id === 'm-k') {
+        const r = market.r, K = market.strike;
+        setSize(parseInt($('m-n').value, 10), parseInt($('m-k').value, 10));
+        market.r = r; market.strike = K; buildMarket(); renderMarket();
+      }
+    });
+    $('market-inputs').addEventListener('input', function (ev) {
+      if (ev.target.id === 'm-n' || ev.target.id === 'm-k') return;
+      readMarket(); renderMarket();
+    });
     renderDist();
     renderMarket();
   }

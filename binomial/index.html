@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binomial option pricer | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Binomial option pricer and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Binomial option pricer</h1>
+  <p class="lead">A tree in which the stock moves up or down at each step. Working backwards from expiry gives the option price, and unlike Black&ndash;Scholes the method also prices American options, which can be exercised early.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="fields">
+      <div class="field"><label for="type">Option</label><select id="type"><option value="put" selected>Put</option><option value="call">Call</option></select></div>
+      <div class="field"><label for="style">Exercise</label><select id="style"><option value="american" selected>American</option><option value="european">European</option></select></div>
+      <div class="field"><label for="S">Stock price</label><input type="number" id="S" value="100" step="any" min="0"></div>
+      <div class="field"><label for="K">Strike</label><input type="number" id="K" value="105" step="any" min="0"></div>
+      <div class="field"><label for="T">Time to expiry (years)</label><input type="number" id="T" value="1" step="0.05" min="0.01"></div>
+      <div class="field"><label for="r">Interest rate (% per year)</label><input type="number" id="r" value="5" step="0.1"></div>
+      <div class="field"><label for="q">Dividend yield (% per year)</label><input type="number" id="q" value="0" step="0.1" min="0"></div>
+      <div class="field"><label for="sigma">Volatility (% per year)</label><input type="number" id="sigma" value="25" step="0.5" min="0.1"></div>
+      <div class="field"><label for="N">Steps in the tree</label><input type="number" id="N" value="200" step="1" min="1" max="2000"></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="table-wrap" id="cmp"></div>
+
+    <h2>The tree with four steps</h2>
+    <p class="note">Same inputs, only four steps, so you can see the mechanics. Each box shows the stock price (top) and the option value (bottom). Outlined boxes are nodes where exercising at once is better than waiting.</p>
+    <div class="chart-wrap" id="tree"></div>
+
+    <h2>Convergence to Black&ndash;Scholes</h2>
+    <div class="chart-wrap" id="conv"></div>
+    <p class="note" id="conv-note"></p>
+
+    <div id="bd-wrap"><h2>Early exercise boundary</h2>
+      <p class="note" id="bd-note"></p>
+      <div class="chart-wrap" id="bd"></div></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>The tree.</strong> In each step of length &Delta;t the stock is multiplied by u = e<sup>&sigma;&radic;&Delta;t</sup> or by d = 1/u. The probability of the up move that makes the expected return equal the interest rate (less dividend yield) is p = (e<sup>(r&minus;q)&Delta;t</sup> &minus; d)/(u &minus; d). This is the Cox&ndash;Ross&ndash;Rubinstein tree. The option value at expiry is its payoff; before that, each node is the discounted expected value of the two nodes it leads to. For an American option the value is the larger of that and the payoff from exercising now.</p>
+      <p><strong>Early exercise.</strong> A put is exercised early when the stock has fallen so far that it is better to take the strike now and earn interest on it. The boundary chart shows the stock price below which this happens, at each date. An American call on a stock without dividends is never exercised early, so it costs the same as the European one; with a dividend yield it can be.</p>
+      <p><strong>Convergence.</strong> With more steps the European price approaches the Black&ndash;Scholes price, but not smoothly: it jumps above and below depending on where the strike falls between the nodes. Delta and gamma are read from the first two steps of the tree.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../options/engine.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

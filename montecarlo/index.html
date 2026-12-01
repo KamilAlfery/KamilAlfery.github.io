@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monte Carlo simulator | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Monte Carlo simulator and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Monte Carlo simulator</h1>
+  <p class="lead">Nobody knows what an investment will be worth in ten years. This tool simulates thousands of possible paths from an expected return and a volatility, with optional regular deposits or withdrawals, and shows how widely the outcomes spread.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="fields">
+      <div class="field"><label for="start">Starting amount</label><input type="number" id="start" value="10000" step="any" min="0"></div>
+      <div class="field"><label for="contrib">Deposit per year</label><input type="number" id="contrib" value="3600" step="any"><div class="hint">Negative for withdrawals</div></div>
+      <div class="field"><label for="mu">Expected return (% per year)</label><input type="number" id="mu" value="7" step="0.1"></div>
+      <div class="field"><label for="sigma">Volatility (% per year)</label><input type="number" id="sigma" value="16" step="0.5" min="0"></div>
+      <div class="field"><label for="years">Years</label><input type="number" id="years" value="20" step="1" min="1" max="60"></div>
+      <div class="field"><label for="goal">Goal (amount)</label><input type="number" id="goal" value="120000" step="any" min="0"></div>
+      <div class="field"><label for="paths">Simulations</label><select id="paths"><option value="2000">2,000</option><option value="10000" selected>10,000</option><option value="50000">50,000</option></select></div>
+      <div class="field"><label for="seed">Random seed</label><input type="number" id="seed" value="1" step="1" min="1"><div class="hint">Same seed, same result</div></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="chart-wrap" id="fan"></div>
+    <div class="legend" id="legend"></div>
+
+    <h2>Distribution of the final value</h2>
+    <div class="chart-wrap" id="hist"></div>
+    <div class="table-wrap" id="pct"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>The model.</strong> The value follows a geometric Brownian motion: each month it is multiplied by exp((&mu; &minus; &sigma;&sup2;/2)&Delta;t + &sigma;&radic;&Delta;t &middot; Z) with Z a standard normal draw, and the deposit is added at the end of the month. Drift &mu; is the expected simple return. Antithetic pairs (a path and its mirror image) make the result more stable.</p>
+      <p><strong>The fan.</strong> The dark band holds the middle half of the simulated paths, the light band the middle 90 %. The line is the median. The thin lines are individual simulated paths.</p>
+      <p><strong>Mean versus median.</strong> With volatility the mean final value is higher than the median, because a few very good paths pull it up. The typical investor ends up near the median, which is why the volatility drag &sigma;&sup2;/2 matters over long horizons.</p>
+      <p><strong>Limits.</strong> Returns are assumed independent and normal in log terms, with constant parameters. Real markets have fat tails and volatility that comes in waves, so the bad outcomes here are probably too mild. Inflation and taxes are ignored; enter a real (after-inflation) return to work in today&rsquo;s money.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

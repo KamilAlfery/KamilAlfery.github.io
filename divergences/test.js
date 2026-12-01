@@ -177,4 +177,52 @@ test('pricing a claim under the measure: the stock itself is priced at S0, a bon
   near(D.priceUnder(res.q, m.R, m.r, () => 1 + m.r), 1, 1e-10);
 });
 
+
+console.log('several assets and states');
+test('multi-asset solver reproduces the single-asset solver', () => {
+  const model = { p: [0.15, 0.3, 0.55], R: [0.7, 1.1, 1.5], r: 0.02 };
+  for (const key of ['kl', 'rkl', 'hell', 'chi2']) {
+    const a = D.minimalMeasure(model, key), b = D.minimalMeasureMulti({ p: model.p, R: [model.R], r: model.r }, key);
+    assert.ok(a.ok && b.ok, key);
+    a.q.forEach((x, i) => near(b.q[i], x, 1e-10, key));
+    near(b.divergence, a.divergence, 1e-10, key);
+  }
+});
+test('more states and two assets: constraints hold and the measure is positive', () => {
+  const model = { p: D.normalize([10, 15, 25, 20, 20, 10]), R: [[0.7, 0.9, 1.05, 1.1, 1.3, 1.6], [0.8, 1.2, 0.95, 1.1, 1.0, 1.4]], r: 0.01 };
+  for (const key of ['kl', 'rkl', 'hell']) {
+    const res = D.minimalMeasureMulti(model, key);
+    assert.ok(res.ok, key);
+    near(res.q.reduce((s, x) => s + x, 0), 1, 1e-10); assert.ok(res.q.every((x) => x > 0));
+    model.R.forEach((row) => near(res.q.reduce((s, x, i) => s + x * row[i], 0), 1.01, 1e-9, key));
+  }
+});
+test('the minimiser beats random feasible measures (two assets, five states)', () => {
+  const model = { p: D.normalize([20, 20, 20, 20, 20]), R: [[0.6, 0.9, 1.0, 1.2, 1.5], [1.3, 0.8, 1.1, 0.9, 1.2]], r: 0.0 };
+  const res = D.minimalMeasureMulti(model, 'kl'); assert.ok(res.ok);
+  // Null space directions of the 3 constraints (sum, asset 1, asset 2) in R^5, found by exhaustive random combination.
+  const rows = [[1, 1, 1, 1, 1], model.R[0], model.R[1]];
+  let better = 0;
+  for (let n = 0; n < 4000; n++) {
+    const d = Array.from({ length: 5 }, () => rnd() - 0.5);
+    // project out the row space by Gram-Schmidt
+    const basis = [];
+    rows.forEach((r) => { let v = r.slice(); basis.forEach((b) => { const c = v.reduce((s, x, i) => s + x * b[i], 0); v = v.map((x, i) => x - c * b[i]); }); const nr = Math.hypot.apply(null, v); basis.push(v.map((x) => x / nr)); });
+    let v = d.slice(); basis.forEach((b) => { const c = v.reduce((s, x, i) => s + x * b[i], 0); v = v.map((x, i) => x - c * b[i]); });
+    const q2 = res.q.map((x, i) => x + 0.02 * v[i]);
+    if (q2.every((x) => x > 0) && D.divergence('kl', q2, model.p) < res.divergence - 1e-12) better++;
+  }
+  assert.equal(better, 0);
+});
+test('complete market: as many states as assets plus one gives the same measure for every divergence', () => {
+  const model = { p: D.normalize([30, 30, 40]), R: [[0.7, 1.0, 1.5], [1.4, 0.9, 1.1]], r: 0.01 };
+  const qs = ['kl', 'rkl', 'hell', 'chi2'].map((k) => D.minimalMeasureMulti(model, k));
+  qs.forEach((r) => assert.ok(r.ok));
+  qs.forEach((r) => r.q.forEach((x, i) => near(x, qs[0].q[i], 1e-8)));
+});
+test('arbitrage and too few states are reported', () => {
+  assert.equal(D.minimalMeasureMulti({ p: [0.5, 0.5], R: [[1.1, 1.3]], r: 0.0 }, 'kl').ok, false);
+  assert.equal(D.minimalMeasureMulti({ p: [0.5, 0.5], R: [[0.8, 1.3], [0.9, 1.2]], r: 0.0 }, 'kl').reason, 'too-few-states');
+});
+
 console.log('\n' + passed + ' tests passed' + (process.exitCode ? ', some FAILED' : ''));

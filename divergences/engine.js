@@ -162,6 +162,79 @@
     return { ok: true, q: q, a: a, b: b, divergence: D, residual: cur.norm };
   }
 
+  // Solve A x = b by Gaussian elimination with partial pivoting; null when singular.
+  function gauss(A, b) {
+    const n = A.length, M = A.map(function (row, i) { return row.concat([b[i]]); });
+    for (let c = 0; c < n; c++) {
+      let piv = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      if (!(Math.abs(M[piv][c]) > 1e-300)) return null;
+      const t = M[c]; M[c] = M[piv]; M[piv] = t;
+      for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    const x = new Array(n);
+    for (let i = n - 1; i >= 0; i--) { let v = M[i][n]; for (let j = i + 1; j < n; j++) v -= M[i][j] * x[j]; x[i] = v / M[i][i]; }
+    return x;
+  }
+
+  /**
+   * Minimal f-divergence martingale measure with several risky assets and any number of states.
+   * model: { p: [n], R: [k][n] gross returns of each risky asset in each state, r }.
+   * Unknowns (a, b_1..b_k): t_i = (f')^{-1}(a + sum_j b_j R_ji), with sum p t = 1 and sum p t R_j = 1 + r.
+   */
+  function minimalMeasureMulti(model, genKey) {
+    const g = INVERSE[genKey];
+    if (!g) return { ok: false, reason: 'unknown divergence' };
+    const idx = [];
+    model.p.forEach(function (x, i) { if (x > 0) idx.push(i); });
+    const k = model.R.length;
+    if (idx.length < k + 1) return { ok: false, reason: 'too-few-states', message: 'With ' + k + ' risky asset' + (k > 1 ? 's' : '') + ' you need at least ' + (k + 1) + ' states with positive probability.' };
+    const p = idx.map(function (i) { return model.p[i]; });
+    const R = model.R.map(function (row) { return idx.map(function (i) { return row[i]; }); });
+    const rf = 1 + model.r, n = p.length;
+
+    function evalAt(x) {
+      const y = new Array(n), t = new Array(n);
+      for (let i = 0; i < n; i++) {
+        let v = x[0]; for (let j = 0; j < k; j++) v += x[j + 1] * R[j][i];
+        if (!g.ok(v)) return null;
+        const ti = g.t(v); if (!(ti > 0) || !isFinite(ti)) return null;
+        y[i] = v; t[i] = ti;
+      }
+      const G = new Array(k + 1).fill(0); G[0] = -1;
+      for (let j = 0; j < k; j++) G[j + 1] = -rf;
+      for (let i = 0; i < n; i++) { G[0] += p[i] * t[i]; for (let j = 0; j < k; j++) G[j + 1] += p[i] * t[i] * R[j][i]; }
+      return { y: y, t: t, G: G, norm: Math.sqrt(G.reduce(function (s, v) { return s + v * v; }, 0)) };
+    }
+
+    let x = [g.y0].concat(new Array(k).fill(0)), cur = evalAt(x);
+    for (let iter = 0; iter < 400 && cur && cur.norm > 1e-13; iter++) {
+      const J = []; for (let a = 0; a <= k; a++) J.push(new Array(k + 1).fill(0));
+      for (let i = 0; i < n; i++) {
+        const d = g.dt(cur.y[i], cur.t[i]) * p[i], row = [1]; for (let j = 0; j < k; j++) row.push(R[j][i]);
+        for (let a = 0; a <= k; a++) for (let b = 0; b <= k; b++) J[a][b] += d * row[a] * row[b];
+      }
+      const dx = gauss(J, cur.G.map(function (v) { return -v; }));
+      if (!dx) break;
+      let step = 1, moved = false;
+      while (step > 1e-14) {
+        const xn = x.map(function (v, a) { return v + step * dx[a]; }), ev = evalAt(xn);
+        if (ev && ev.norm < cur.norm * (1 - 1e-4 * step)) { x = xn; cur = ev; moved = true; break; }
+        step /= 2;
+      }
+      if (!moved) break;
+    }
+    if (!cur || cur.norm > 1e-9) {
+      return { ok: false, reason: 'no-positive-solution',
+        message: 'No strictly positive martingale measure was found. Either the market admits arbitrage (an asset beats the risk-free rate, or another asset, in every state)' + (genKey === 'chi2' ? ', or the χ² minimiser needs a negative probability.' : '.') };
+    }
+    const q = new Array(model.p.length).fill(0);
+    idx.forEach(function (i, m) { q[i] = p[m] * cur.t[m]; });
+    let Dv = 0; const gen = GENERATORS[genKey];
+    idx.forEach(function (i, m) { Dv += p[m] * gen.f(cur.t[m]); });
+    return { ok: true, q: q, coef: x, divergence: Dv, residual: cur.norm };
+  }
+
   // Price of a European claim with payoff h(R) under a measure q: discounted expectation.
   function priceUnder(q, R, r, payoff) {
     let s = 0;
@@ -172,6 +245,6 @@
   return {
     normalize: normalize, GENERATORS: GENERATORS, fDivergence: fDivergence,
     kl: kl, tv: tv, hellinger2: hellinger2, chi2: chi2, js: js, alphaDiv: alphaDiv, divergence: divergence,
-    minimalMeasure: minimalMeasure, priceUnder: priceUnder
+    minimalMeasure: minimalMeasure, minimalMeasureMulti: minimalMeasureMulti, priceUnder: priceUnder
   };
 });

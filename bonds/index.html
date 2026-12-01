@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bond calculator | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Bond calculator and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Bond calculator</h1>
+  <p class="lead">Price a bond from its yield or find the yield from its price, then see how sensitive it is to interest rates through duration and convexity.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="fields">
+      <div class="field"><label for="face">Face value</label><input type="number" id="face" value="1000" step="any" min="0"></div>
+      <div class="field"><label for="coupon">Coupon rate (% per year)</label><input type="number" id="coupon" value="4.5" step="0.05" min="0"></div>
+      <div class="field"><label for="freq">Coupons per year</label><select id="freq"><option value="1">1 (annual)</option><option value="2" selected>2 (semi-annual)</option><option value="4">4 (quarterly)</option></select></div>
+      <div class="field"><label for="years">Years to maturity</label><input type="number" id="years" value="10" step="0.5" min="0.5" max="100"></div>
+      <div class="field"><label for="mode">I know the</label><select id="mode"><option value="yield" selected>Yield (find the price)</option><option value="price">Price (find the yield)</option></select></div>
+      <div class="field" id="f-yield"><label for="yield">Yield to maturity (% per year)</label><input type="number" id="yield" value="5.5" step="0.05"></div>
+      <div class="field" id="f-price" hidden><label for="price">Price (same units as face value)</label><input type="number" id="price" value="920" step="any" min="0"></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="table-wrap" id="measures"></div>
+
+    <h2>Price against yield</h2>
+    <div class="chart-wrap" id="curve"></div>
+    <div class="legend" id="legend"></div>
+
+    <h2>If the yield changes</h2>
+    <p class="note">The exact new price, and what duration alone or duration with convexity would predict.</p>
+    <div class="table-wrap" id="shift"></div>
+
+    <h2>Cash flows</h2>
+    <div class="table-wrap" id="cf"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>Price.</strong> The sum of the cash flows discounted at the yield, P = &sum; CF<sub>k</sub> / (1 + y/m)<sup>k</sup>, with m coupons a year. The tool assumes the bond is bought just after a coupon date, so there is no accrued interest. A bond trades at a discount (price below face value) when the yield is above the coupon rate, and at a premium when it is below.</p>
+      <p><strong>Yield to maturity.</strong> The single discount rate that makes the price equal to the market price. It is found numerically. <strong>Current yield</strong> is just the yearly coupon divided by the price.</p>
+      <p><strong>Duration.</strong> Macaulay duration is the weighted average time to the cash flows, in years. Modified duration = Macaulay / (1 + y/m) is the percentage price change for a one percentage point change in yield, with the opposite sign. <strong>DV01</strong> is the price change in money for one basis point (0.01 %).</p>
+      <p><strong>Convexity.</strong> Duration is a straight-line estimate; the price&ndash;yield curve bends. Convexity corrects for the bend: &Delta;P/P &asymp; &minus;D<sub>mod</sub>&Delta;y + &frac12; C (&Delta;y)&sup2;. Because convexity is positive, the price rises more when yields fall than it falls when yields rise by the same amount.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

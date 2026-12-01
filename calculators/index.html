@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Growth and loan calculators | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Growth and loan calculators and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Growth and loan calculators</h1>
+  <p class="lead">Three everyday calculations: how savings grow with regular deposits, what a past result means per year, and what a loan really costs.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="tabs" role="tablist" aria-label="Calculator">
+      <button type="button" role="tab" id="tab-g" aria-selected="true">Savings growth</button>
+      <button type="button" role="tab" id="tab-r" aria-selected="false">Annual return</button>
+      <button type="button" role="tab" id="tab-l" aria-selected="false">Loan</button>
+    </div>
+
+    <div id="mode-g">
+      <div class="fields">
+        <div class="field"><label for="g-pv">Starting amount</label><input type="number" id="g-pv" value="5000" step="any" min="0"></div>
+        <div class="field"><label for="g-pmt">Monthly deposit</label><input type="number" id="g-pmt" value="300" step="any"></div>
+        <div class="field"><label for="g-rate">Return (% per year)</label><input type="number" id="g-rate" value="6" step="0.1"></div>
+        <div class="field"><label for="g-inf">Inflation (% per year)</label><input type="number" id="g-inf" value="2.5" step="0.1"></div>
+        <div class="field"><label for="g-years">Years</label><input type="number" id="g-years" value="20" step="1" min="1" max="80"></div>
+        <div class="field"><label for="g-goal">Goal (optional)</label><input type="number" id="g-goal" value="150000" step="any" min="0"><div class="hint">Shows the deposit needed to reach it</div></div>
+      </div>
+    </div>
+
+    <div id="mode-r" hidden>
+      <div class="fields">
+        <div class="field"><label for="r-start">Value at the start</label><input type="number" id="r-start" value="10000" step="any" min="0"></div>
+        <div class="field"><label for="r-end">Value at the end</label><input type="number" id="r-end" value="18500" step="any" min="0"></div>
+        <div class="field"><label for="r-years">Years between</label><input type="number" id="r-years" value="6" step="0.25" min="0.01"></div>
+        <div class="field"><label for="r-inf">Inflation (% per year)</label><input type="number" id="r-inf" value="3" step="0.1"></div>
+      </div>
+    </div>
+
+    <div id="mode-l" hidden>
+      <div class="fields">
+        <div class="field"><label for="l-amt">Loan amount</label><input type="number" id="l-amt" value="200000" step="any" min="0"></div>
+        <div class="field"><label for="l-rate">Interest rate (% per year)</label><input type="number" id="l-rate" value="5.5" step="0.05" min="0"></div>
+        <div class="field"><label for="l-years">Term (years)</label><input type="number" id="l-years" value="25" step="1" min="1" max="50"></div>
+        <div class="field"><label for="l-extra">Extra payment per month</label><input type="number" id="l-extra" value="0" step="any" min="0"></div>
+      </div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="chart-wrap" id="chart"></div>
+    <div class="legend" id="legend"></div>
+    <div class="table-wrap" id="detail"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>Savings growth.</strong> Each month the balance is multiplied by 1 + r/12 and the deposit is added at the end of the month. The result in today&rsquo;s money divides by the cumulative inflation. The gap between the final value and what you paid in is the effect of compounding, and it grows faster the longer the horizon.</p>
+      <p><strong>Annual return.</strong> The compound annual growth rate is (end/start)<sup>1/years</sup> &minus; 1. It is the constant yearly rate that would give the same total result, so it is lower than the simple average of yearly returns when returns fluctuate. The real rate is (1 + nominal)/(1 + inflation) &minus; 1. The doubling time is ln 2 / ln(1 + r), about 72/r years for r in percent.</p>
+      <p><strong>Loan.</strong> The monthly payment is P i / (1 &minus; (1 + i)<sup>&minus;n</sup>) with i = r/12 and n months. Early payments are mostly interest; the principal share grows over time. Extra payments go entirely to principal, so they shorten the loan and cut the interest. This is a plain annuity loan with a fixed rate and no fees.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

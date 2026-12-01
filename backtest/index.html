@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy backtester | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Strategy backtester and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Strategy backtester</h1>
+  <p class="lead">Paste a price history and test a simple rule that holds the asset or sits in cash. The tool avoids the usual traps: the signal of today is only traded tomorrow, and every change of position pays a cost.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <p class="note" style="margin:0 0 0.75rem">Prices of one asset, one row per period, optional header and date column. If there are several columns, pick which one to test. The example is made-up daily data.</p>
+    <textarea class="data" id="prices" spellcheck="false" aria-label="Price table"></textarea>
+    <button type="button" class="btn" id="load-sample" style="margin-top:0.75rem">Load example data</button>
+    <div class="fields" style="margin-top:1rem">
+      <div class="field" id="f-col" hidden><label for="col">Column to test</label><select id="col"></select></div>
+      <div class="field"><label for="ppy">Periods per year</label><select id="ppy"><option value="252" selected>252 (daily)</option><option value="52">52 (weekly)</option><option value="12">12 (monthly)</option></select></div>
+      <div class="field"><label for="strat">Rule</label><select id="strat">
+        <option value="sma" selected>Moving-average crossover</option><option value="momentum">Momentum (trend over a window)</option><option value="meanrev">Mean reversion (buy dips)</option></select></div>
+      <div class="field" id="f-fast"><label for="fast">Fast average (periods)</label><input type="number" id="fast" value="20" step="1" min="2"></div>
+      <div class="field" id="f-slow"><label for="slow">Slow average (periods)</label><input type="number" id="slow" value="100" step="1" min="3"></div>
+      <div class="field" id="f-look" hidden><label for="look">Lookback (periods)</label><input type="number" id="look" value="120" step="1" min="2"></div>
+      <div class="field" id="f-entry" hidden><label for="entry">Buy when below mean by (std. dev.)</label><input type="number" id="entry" value="1.5" step="0.1" min="0.1"></div>
+      <div class="field"><label for="cost">Cost per trade (basis points)</label><input type="number" id="cost" value="10" step="1" min="0"><div class="hint">Charged on every change of position</div></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="chart-wrap" id="eq"></div>
+    <div class="legend" id="legend"></div>
+    <h2>Drawdown</h2>
+    <div class="chart-wrap" id="dd"></div>
+    <h2>Comparison</h2>
+    <div class="table-wrap" id="cmp"></div>
+    <h2>How sensitive is the result to the parameter?</h2>
+    <p class="note" id="sw-note"></p>
+    <div class="table-wrap" id="sw"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>The rules.</strong> Moving-average crossover: hold the asset while the fast average is above the slow one, otherwise cash. Momentum: hold while the price is above its level one window ago. Mean reversion: buy when the price falls a chosen number of standard deviations below its moving average and sell when it returns to the average.</p>
+      <p><strong>No look-ahead.</strong> A rule that sees the close of day t can only trade after it, so the position it chooses earns the return of day t+1. Using the signal on the same day would flatter every result. Cash earns nothing here, and the cost is charged on the size of each change of position.</p>
+      <p><strong>Metrics.</strong> The annual return is compound. The Sharpe ratio is the mean return divided by the volatility, annualised, with a zero risk-free rate. The maximum drawdown is the largest fall from a previous peak. A strategy that is only in the market part of the time often has a lower return but also a lower drawdown, which is its whole point.</p>
+      <p><strong>Be suspicious of good results.</strong> If you try many rules and parameters on the same history, some will look good by luck. Look at the sensitivity table: a result that works only for one exact parameter and fails next to it is almost certainly noise. A real test would fit the parameters on one part of the data and evaluate on a later part that was never used. This is a study tool and the example data has no connection to a real market.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

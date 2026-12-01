@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Value at Risk | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Value at Risk and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Value at Risk</h1>
+  <p class="lead">How much could a portfolio lose over a short horizon, with a given confidence? Paste prices and the tool estimates Value at Risk and Expected Shortfall in three ways, then checks how well the model would have worked in the past.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <p class="note" style="margin:0 0 0.75rem">One row per period, one column per asset, with a header row. A date column is optional. The example is made-up daily data for two assets with calm and turbulent periods.</p>
+    <textarea class="data" id="prices" spellcheck="false" aria-label="Price table"></textarea>
+    <button type="button" class="btn" id="load-sample" style="margin-top:0.75rem">Load example data</button>
+    <div class="fields" style="margin-top:1rem">
+      <div class="field"><label for="value">Portfolio value</label><input type="number" id="value" value="100000" step="any" min="0"></div>
+      <div class="field"><label for="weights">Weights (%)</label><input type="text" id="weights" value="60, 40"><div class="hint">One per column, comma separated</div></div>
+      <div class="field"><label for="conf">Confidence level</label><select id="conf"><option value="0.95">95%</option><option value="0.99" selected>99%</option><option value="0.975">97.5%</option></select></div>
+      <div class="field"><label for="h">Horizon (periods)</label><input type="number" id="h" value="1" step="1" min="1" max="250"><div class="hint">1 = one day for daily data</div></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="table-wrap" id="methods"></div>
+    <div class="chart-wrap" id="chart"></div>
+    <div class="legend" id="legend"></div>
+
+    <h2>Backtest</h2>
+    <div id="bt"></div>
+
+    <div id="cv-wrap"><h2>Where the risk comes from</h2>
+      <p class="note">Component VaR of each asset under the normal model. The components add up to the portfolio VaR, so they show who is responsible for it. Diversification means that the sum of the single-asset VaRs is higher.</p>
+      <div class="table-wrap" id="cv"></div></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>Value at Risk</strong> at 99 % over one day is the loss that should be exceeded on only one day in a hundred. <strong>Expected Shortfall</strong> (CVaR) is the average loss on those worst days, so it is always larger than VaR and it says how bad the tail is, not only where it starts.</p>
+      <p><strong>Parametric.</strong> Assumes normal returns: VaR = z &sigma; &minus; &mu;, ES = &sigma; &phi;(z)/(1 &minus; c) &minus; &mu;. <strong>Historical.</strong> Takes the empirical quantile of past returns, with no distribution assumed. <strong>Monte Carlo.</strong> Simulates a large number of outcomes from the normal model with the estimated mean and volatility. On normal data the three agree; on real data with fat tails the historical numbers are usually larger than the normal ones.</p>
+      <p><strong>Horizon.</strong> Parametric and historical numbers are scaled by the square root of the horizon. That is exact only for independent returns and is a rough guide otherwise.</p>
+      <p><strong>Backtest.</strong> For each day the tool computes a one-day parametric VaR from the previous 250 returns and counts how often the next day&rsquo;s loss was larger. At 99 % about 1 % of days should be exceptions. The Kupiec test asks whether the observed number is too far from that to be chance; a small p-value (below 0.05) means the model understated the risk.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

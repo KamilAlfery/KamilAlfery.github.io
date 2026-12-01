@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio optimizer | Kamil Alfery</title>
+<meta name="description" content="Markowitz mean-variance optimisation: efficient frontier, minimum-variance and maximum-Sharpe portfolios, with or without short selling. Paste prices or enter your own assumptions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Portfolio optimizer</h1>
+  <p class="lead">Find the mix of assets with the lowest risk, or the best return per unit of risk. Paste a table of prices, or type expected returns and volatilities yourself.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="tabs" role="tablist" aria-label="Input type">
+      <button type="button" role="tab" id="tab-prices" aria-selected="true">Paste prices</button>
+      <button type="button" role="tab" id="tab-manual" aria-selected="false">Enter assumptions</button>
+    </div>
+
+    <div id="mode-prices">
+      <p class="note" style="margin:0 0 0.75rem">One row per period, one column per asset, with a header row of names. A date column is optional. Commas, semicolons or tabs work, and so do decimal commas. The example is made-up weekly data.</p>
+      <textarea class="data" id="prices" spellcheck="false" aria-label="Price table"></textarea>
+      <div class="fields" style="margin-top:0.75rem">
+        <div class="field"><label for="ppy">Periods per year</label>
+          <select id="ppy"><option value="252">252 (daily)</option><option value="52" selected>52 (weekly)</option><option value="12">12 (monthly)</option><option value="4">4 (quarterly)</option></select></div>
+      </div>
+      <button type="button" class="btn" id="load-sample">Load example data</button>
+    </div>
+
+    <div id="mode-manual" hidden>
+      <p class="note" style="margin:0 0 0.75rem">One asset per line: name, expected return in % per year, volatility in % per year. Separate with commas.</p>
+      <textarea class="data" id="manual" spellcheck="false" aria-label="Assumptions" style="min-height:7rem">Equities, 8, 16
+Bonds, 3, 5
+Gold, 4, 14
+Real estate, 6.5, 12</textarea>
+      <div class="fields" style="margin-top:0.75rem">
+        <div class="field"><label for="rho">Correlation between all pairs</label><input type="number" id="rho" value="0.2" step="0.05" min="-0.3" max="0.99"><div class="hint">One number for every pair; at least &minus;1/(n&minus;1)</div></div>
+      </div>
+    </div>
+
+    <div class="fields" style="margin-top:0.5rem">
+      <div class="field"><label for="rf">Risk-free rate (% per year)</label><input type="number" id="rf" value="2" step="0.1"></div>
+      <div class="field"><label for="lo">Short selling</label>
+        <select id="lo"><option value="1" selected>Not allowed (long only)</option><option value="0">Allowed</option></select></div>
+      <div class="field"><label for="tv">Target volatility (% per year)</label><input type="number" id="tv" value="10" step="0.5" min="0.1"><div class="hint">For the allocation line below</div></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="chart-wrap" id="chart"></div>
+    <div class="legend" id="legend"></div>
+
+    <h2>Portfolio weights</h2>
+    <div class="table-wrap" id="weights"></div>
+
+    <h2>Risk contribution of the maximum-Sharpe portfolio</h2>
+    <p class="note">The share of the portfolio&rsquo;s variance that each asset is responsible for. It is not the same as the weight: a small position in a volatile, correlated asset can carry most of the risk.</p>
+    <div class="table-wrap" id="rc"></div>
+
+    <h2>Mix with cash</h2>
+    <div id="cal"></div>
+
+    <h2>Asset statistics</h2>
+    <div class="table-wrap" id="stats"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>Efficient frontier.</strong> For each level of risk (volatility) it shows the highest expected return a mix of the assets can reach. Portfolios below the curve are dominated: you could get more return for the same risk.</p>
+      <p><strong>Minimum variance.</strong> The leftmost point of the frontier, the least risky mix. <strong>Maximum Sharpe</strong> (the tangency portfolio) has the highest excess return per unit of risk, (return &minus; risk-free rate) / volatility. Mixing it with cash moves you along the straight capital allocation line.</p>
+      <p><strong>Short selling.</strong> If allowed, weights can be negative and the solution is a closed formula, w = &Sigma;<sup>&minus;1</sup>(&mu; &minus; r<sub>f</sub>) normalised to sum to one. Long only has no formula; the tool solves it numerically by projected gradient on the simplex.</p>
+      <p><strong>Warning.</strong> Expected returns estimated from a few years of prices are very noisy, and the optimiser magnifies that noise: it loves the assets whose past returns were lucky. Treat the weights as an illustration of the method, not as a recommendation. Covariances are far more stable than means, so the minimum-variance portfolio is usually the more robust result.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

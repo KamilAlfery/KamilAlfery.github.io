@@ -79,8 +79,8 @@
     <h2>Which pricing measure? A one-period market</h2>
     <div class="two-col">
       <div class="note">
-        <p>A stock moves from 1 to <em>R</em> in one of three states, a bond grows by the risk-free return. With three states and two assets many pricing measures <em>Q</em> exist, and none is singled out by no-arbitrage alone.</p>
-        <p>One way to choose is to take the <em>Q</em> that is closest to the real-world <em>P</em>, in the sense of a chosen f-divergence, among all measures that make the discounted stock a martingale. Different divergences give different measures, and so different prices for the same option.</p>
+        <p>One or two stocks move from 1 to <em>R</em> in one of several states, and a bond grows by the risk-free return. When there are more states than assets plus one, many pricing measures <em>Q</em> exist, and none is singled out by no-arbitrage alone.</p>
+        <p>One way to choose is to take the <em>Q</em> that is closest to the real-world <em>P</em>, in the sense of a chosen f-divergence, among all measures that make every discounted stock a martingale. Different divergences give different measures, and so different prices for the same option. Try two stocks with three states: the market is then complete and all the divergences agree.</p>
       </div>
       <div class="panel">
         <div class="market-grid" id="market-inputs"></div>
@@ -89,7 +89,7 @@
     <div id="market-msg" class="status-line warn" role="status"></div>
     <div class="table-wrap" style="margin-top:1rem">
       <table class="table" id="market-table">
-        <thead><tr><th scope="col">Measure</th><th scope="col" class="num" id="q1h">State 1</th><th scope="col" class="num" id="q2h">State 2</th><th scope="col" class="num" id="q3h">State 3</th><th scope="col" class="num">Divergence from P</th><th scope="col" class="num" id="price-h">Call price</th></tr></thead>
+        <thead></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -97,7 +97,7 @@
     <details class="settings">
       <summary>How the measure is found</summary>
       <div class="note">
-        <p>Minimise <em>D<sub>f</sub>(Q&#8214;P) = &Sigma; p<sub>i</sub> f(q<sub>i</sub>/p<sub>i</sub>)</em> subject to <em>&Sigma; q<sub>i</sub> = 1</em> and <em>&Sigma; q<sub>i</sub> R<sub>i</sub> = 1 + r</em>. The Lagrange conditions give <em>f&prime;(q<sub>i</sub>/p<sub>i</sub>) = a + b R<sub>i</sub></em>, so the likelihood ratio is an explicit function of the stock return. For KL(Q&#8214;P) it is an exponential tilt (the Esscher measure), for the &chi;&sup2; divergence it is linear in R, for the squared Hellinger distance it is the inverse of a square, and for the reverse KL it is the inverse of an affine function. The two constants a and b are found with a damped Newton method. The tests check the constraints, the first-order condition and that no other martingale measure does better.</p>
+        <p>Minimise <em>D<sub>f</sub>(Q&#8214;P) = &Sigma; p<sub>i</sub> f(q<sub>i</sub>/p<sub>i</sub>)</em> subject to <em>&Sigma; q<sub>i</sub> = 1</em> and <em>&Sigma; q<sub>i</sub> R<sub>ji</sub> = 1 + r</em> for each stock <em>j</em>. The Lagrange conditions give <em>f&prime;(q<sub>i</sub>/p<sub>i</sub>) = a + &Sigma;<sub>j</sub> b<sub>j</sub> R<sub>ji</sub></em>, so the likelihood ratio is an explicit function of the stock returns. For KL(Q&#8214;P) it is an exponential tilt (the Esscher measure), for the &chi;&sup2; divergence it is linear in R, for the squared Hellinger distance it is the inverse of a square, and for the reverse KL it is the inverse of an affine function. The constants a and b<sub>j</sub> are found with a damped Newton method. The tests check the constraints, the first-order condition and that no other martingale measure does better.</p>
         <p>The &chi;&sup2; solution can need a negative probability. Then no strictly positive minimiser exists and the tool says so.</p>
       </div>
     </details>
