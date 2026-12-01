@@ -4,7 +4,7 @@
   "private": true,
   "description": "Static personal site with a portfolio rebalancing tool, an options calculator and an f-divergence explorer.",
   "scripts": {
-    "test": "node assets/lib.test.js && node rebalancing/test.js && node options/test.js && node divergences/test.js && node valuation/test.js && node optimizer/test.js && node var/test.js && node montecarlo/test.js && node kelly/test.js && node binomial/test.js && node bonds/test.js && node calculators/test.js && node backtest/test.js",
+    "test": "node assets/lib.test.js && node rebalancing/test.js && node options/test.js && node divergences/test.js && node valuation/test.js && node optimizer/test.js && node var/test.js && node montecarlo/test.js && node kelly/test.js && node binomial/test.js && node bonds/test.js && node calculators/test.js && node backtest/test.js && node garch/test.js && node heston/test.js",
     "serve": "python3 -m http.server 8000",
     "personalize": "node personalize.mjs"
   }

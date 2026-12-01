@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heston model | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? Heston model and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Heston model</h1>
+  <p class="lead">In Black&ndash;Scholes volatility is a constant, so every option on a stock has the same implied volatility. In reality it is not: low-strike options usually cost more. The Heston model lets volatility itself move randomly and so produces this smile.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <div class="presets" id="presets" role="group" aria-label="Examples" style="margin-bottom:1rem"></div>
+    <div class="fields">
+      <div class="field"><label for="S">Stock price</label><input type="number" id="S" value="100" step="any" min="0"></div>
+      <div class="field"><label for="K">Strike</label><input type="number" id="K" value="100" step="any" min="0"></div>
+      <div class="field"><label for="T">Time to expiry (years)</label><input type="number" id="T" value="1" step="0.05" min="0.05" max="10"></div>
+      <div class="field"><label for="type">Option</label><select id="type"><option value="call" selected>Call</option><option value="put">Put</option></select></div>
+      <div class="field"><label for="r">Interest rate (% per year)</label><input type="number" id="r" value="3" step="0.1"></div>
+      <div class="field"><label for="q">Dividend yield (% per year)</label><input type="number" id="q" value="0" step="0.1" min="0"></div>
+      <div class="field"><label for="vol0">Volatility now (%)</label><input type="number" id="vol0" value="20" step="0.5" min="1"><div class="hint">v<sub>0</sub> = volatility squared</div></div>
+      <div class="field"><label for="volL">Long-run volatility (%)</label><input type="number" id="volL" value="20" step="0.5" min="1"><div class="hint">&theta; = volatility squared</div></div>
+      <div class="field"><label for="kappa">Speed of mean reversion &kappa;</label><input type="number" id="kappa" value="2" step="0.1" min="0.05"></div>
+      <div class="field"><label for="xi">Volatility of volatility &xi;</label><input type="number" id="xi" value="0.5" step="0.05" min="0.05" max="3"></div>
+      <div class="field"><label for="rho">Correlation &rho;</label><input type="number" id="rho" value="-0.7" step="0.05" min="-0.99" max="0.99"><div class="hint">Stock against volatility</div></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <p class="status-line" id="feller"></p>
+
+    <h2>The smile</h2>
+    <div class="chart-wrap" id="smile"></div>
+    <div class="legend" id="legend"></div>
+    <div class="table-wrap" id="tbl"></div>
+
+    <h2>Check by simulation</h2>
+    <p class="note">Simulates 20,000 paths of the stock and its variance (100 time steps each) and compares the average payoff with the exact price above. They should agree within about two standard errors.</p>
+    <button type="button" class="btn" id="mc">Run Monte Carlo check</button>
+    <div id="mc-out" style="margin-top:0.75rem"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>The model.</strong> The stock follows dS = (r &minus; q) S dt + &radic;v S dW<sub>1</sub>, and its variance follows dv = &kappa;(&theta; &minus; v) dt + &xi; &radic;v dW<sub>2</sub>, with the two random shocks correlated by &rho;. The variance is pulled back towards &theta; at speed &kappa;, and &xi; says how violently it fluctuates.</p>
+      <p><strong>What the parameters do.</strong> The correlation &rho; tilts the smile: with &rho; &lt; 0, as for stocks, the volatility rises when the price falls, so low strikes get a high implied volatility. &xi; bends the smile: with &rho; = 0 and a larger &xi; both wings go up. A large &kappa; makes the smile fade quickly with maturity.</p>
+      <p><strong>Pricing.</strong> The characteristic function of the log-price is known in closed form, and the price is obtained by numerical integration of it (in the stable formulation of Albrecher et al.). No simulation is needed. The implied volatility is the Black&ndash;Scholes volatility that gives the same price, found numerically.</p>
+      <p><strong>Feller condition.</strong> If 2&kappa;&theta; &ge; &xi;&sup2; the variance can never reach zero. Many realistic parameter sets violate it; the formula still works, and the simulation handles zero by truncating the variance at zero.</p>
+      <p>The parameters are chosen by hand here. Calibrating them to market option prices is a separate optimisation problem. All numbers are illustrative.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="../options/engine.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

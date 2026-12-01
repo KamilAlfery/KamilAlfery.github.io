@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GARCH volatility | Kamil Alfery</title>
+<meta name="description" content="How much can a portfolio lose in a bad day? GARCH volatility and Expected Shortfall by three methods, with a backtest, from pasted prices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>GARCH volatility</h1>
+  <p class="lead">Volatility is not constant: calm weeks and turbulent weeks come in clusters. GARCH(1,1) captures this. Paste a price history to estimate how fast shocks die out and what volatility to expect in the coming days.</p>
+
+  <section class="panel" aria-label="Inputs">
+    <p class="note" style="margin:0 0 0.75rem">Prices of one asset, one row per period, optional header and date column. If there are several columns, pick which one to use. At least 250 rows give a reasonable fit. The example is simulated daily data.</p>
+    <textarea class="data" id="prices" spellcheck="false" aria-label="Price table"></textarea>
+    <button type="button" class="btn" id="load-sample" style="margin-top:0.75rem">Load example data</button>
+    <div class="fields" style="margin-top:1rem">
+      <div class="field" id="f-col" hidden><label for="col">Column to use</label><select id="col"></select></div>
+      <div class="field"><label for="ppy">Periods per year</label><select id="ppy"><option value="252" selected>252 (daily)</option><option value="52">52 (weekly)</option><option value="12">12 (monthly)</option></select></div>
+      <div class="field"><label for="H">Forecast horizon (periods)</label><input type="number" id="H" value="60" step="1" min="5" max="500"></div>
+    </div>
+    <p class="status-line warn" id="msg" role="status" hidden></p>
+  </section>
+
+  <section class="tool-section" id="out" hidden>
+    <h2>Result</h2>
+    <div id="kpis"></div>
+    <div class="table-wrap" id="params"></div>
+
+    <h2>Estimated volatility over time</h2>
+    <div class="chart-wrap" id="cv"></div>
+    <div class="legend" id="legend"></div>
+
+    <h2>Forecast</h2>
+    <p class="note" id="fc-note"></p>
+    <div class="chart-wrap" id="fc"></div>
+
+    <h2>Does the model fit better than constant volatility?</h2>
+    <div class="table-wrap" id="cmp"></div>
+    <p class="note" id="cmp-note"></p>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="note">
+      <p><strong>The model.</strong> With e<sub>t</sub> the return minus its mean, the variance of the next period is h<sub>t</sub> = &omega; + &alpha; e<sub>t&minus;1</sub>&sup2; + &beta; h<sub>t&minus;1</sub>. A big move yesterday (the &alpha; term) raises today&rsquo;s variance, and yesterday&rsquo;s variance carries over (the &beta; term). Parameters are found by maximum likelihood with normal errors.</p>
+      <p><strong>Persistence.</strong> &alpha; + &beta; says how slowly a shock fades. For daily equity data it is typically 0.97 to 0.99. The half-life ln(0.5)/ln(&alpha; + &beta;) is the number of periods for a deviation from the long-run level to halve. If &alpha; + &beta; is close to or above 1, the long-run variance &omega;/(1 &minus; &alpha; &minus; &beta;) is not reliable.</p>
+      <p><strong>Forecast.</strong> The variance k periods ahead moves from the current estimate towards the long-run level: V + (&alpha; + &beta;)<sup>k&minus;1</sup> (h<sub>next</sub> &minus; V). So after a turbulent spell the forecast starts high and decays, and after a calm spell it starts low and rises. Volatilities are shown annualised (multiplied by the square root of periods per year).</p>
+      <p><strong>Fit.</strong> The AIC and BIC compare the model with constant volatility; lower is better, and a difference of more than about 10 is clear. Standardised residuals e<sub>t</sub>/&radic;h<sub>t</sub> should have lighter tails than the raw returns if the model has captured the clustering, but real returns usually stay fat-tailed. This is a plain textbook model without leverage effects or fat-tailed errors, and the example data are simulated.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/plot.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
