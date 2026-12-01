@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock valuation | Kamil Alfery</title>
+<meta name="description" content="Enter a company's figures and see its value per share from a discounted cash flow, multiples, Graham's formulas and a dividend model, compared with the market price.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%CE%94%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body>
+
+<header class="tool-bar">
+  <div class="tool-bar-in">
+    <a class="brand" href="../index.html">Kamil Alfery</a>
+    <a class="back" href="../index.html#tools">Back to all tools</a>
+  </div>
+</header>
+
+<main class="tool-main">
+  <h1>Stock valuation</h1>
+  <p class="lead">Enter a company&rsquo;s figures and the market price. The tool values the share in several ways and shows whether the price looks low, fair or high against them.</p>
+
+  <div class="two-col">
+    <form class="panel" id="form" onsubmit="return false" aria-label="Company inputs">
+      <p class="note" style="margin:0 0 1rem">The values in the form are a made-up example company. Replace them with figures from the company&rsquo;s reports. Use one currency and one unit for all money fields, for example millions.</p>
+
+      <h3>Market</h3>
+      <div class="fields vf">
+        <div class="field"><label for="price">Share price</label><input type="number" id="price" value="85" step="any" min="0"></div>
+        <div class="field"><label for="shares">Shares outstanding</label><input type="number" id="shares" value="100" step="any" min="0"></div>
+      </div>
+
+      <h3>Company, last twelve months</h3>
+      <div class="fields vf">
+        <div class="field"><label for="revenue">Revenue</label><input type="number" id="revenue" value="5000" step="any"></div>
+        <div class="field"><label for="ebitda">EBITDA</label><input type="number" id="ebitda" value="1100" step="any"></div>
+        <div class="field"><label for="ni">Net income</label><input type="number" id="ni" value="600" step="any"></div>
+        <div class="field"><label for="fcf">Free cash flow</label><input type="number" id="fcf" value="520" step="any"><div class="hint">Operating cash flow minus capex</div></div>
+        <div class="field"><label for="debt">Total debt</label><input type="number" id="debt" value="2000" step="any" min="0"></div>
+        <div class="field"><label for="cash">Cash</label><input type="number" id="cash" value="600" step="any" min="0"></div>
+        <div class="field"><label for="equity">Book equity</label><input type="number" id="equity" value="4200" step="any"></div>
+        <div class="field"><label for="dps">Dividend per share</label><input type="number" id="dps" value="3.6" step="any" min="0"></div>
+      </div>
+
+      <h3>Discount rate</h3>
+      <div class="fields vf">
+        <div class="field"><label for="rf">Risk-free rate (%)</label><input type="number" id="rf" value="4" step="0.1"></div>
+        <div class="field"><label for="beta">Beta</label><input type="number" id="beta" value="1.1" step="0.05"></div>
+        <div class="field"><label for="erp">Equity risk premium (%)</label><input type="number" id="erp" value="5" step="0.1"></div>
+        <div class="field"><label for="kd">Cost of debt, pre-tax (%)</label><input type="number" id="kd" value="5" step="0.1"></div>
+        <div class="field"><label for="tax">Tax rate (%)</label><input type="number" id="tax" value="21" step="0.5" min="0"></div>
+        <div class="field"><label for="wacc-over">WACC override (%)</label><input type="number" id="wacc-over" step="0.1" placeholder="optional"><div class="hint">Leave empty to use the computed WACC</div></div>
+      </div>
+
+      <h3>Growth assumptions</h3>
+      <div class="fields vf">
+        <div class="field"><label for="g1">Cash flow growth, first years (%)</label><input type="number" id="g1" value="8" step="0.5"></div>
+        <div class="field"><label for="years">Years of explicit growth</label><input type="number" id="years" value="5" step="1" min="1" max="30"></div>
+        <div class="field"><label for="gT">Terminal growth (%)</label><input type="number" id="gT" value="2.5" step="0.25"></div>
+        <div class="field"><label for="fade">Growth path</label><select id="fade"><option value="1">Fades to terminal</option><option value="0">Constant, then terminal</option></select></div>
+        <div class="field"><label for="gd">Dividend growth (%)</label><input type="number" id="gd" value="4.5" step="0.25"></div>
+        <div class="field"><label for="gg">Graham growth, 7&ndash;10 years (%)</label><input type="number" id="gg" value="5" step="0.5"></div>
+      </div>
+
+      <h3>Comparison values</h3>
+      <div class="fields vf">
+        <div class="field"><label for="peer-pe">Peer P/E</label><input type="number" id="peer-pe" value="15" step="0.5" min="0"></div>
+        <div class="field"><label for="peer-ev">Peer EV/EBITDA</label><input type="number" id="peer-ev" value="9.5" step="0.5" min="0"></div>
+        <div class="field"><label for="peer-pb">Peer P/B</label><input type="number" id="peer-pb" value="2.2" step="0.1" min="0"></div>
+        <div class="field"><label for="aaa">AAA bond yield (%)</label><input type="number" id="aaa" value="4.5" step="0.1" min="0"></div>
+      </div>
+      <p class="note" style="margin:1rem 0 0">Leave a field empty to leave that model out.</p>
+    </form>
+
+    <div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section class="tool-section">
+    <h2>Fair value by method</h2>
+    <div id="legend" class="legend"></div>
+    <div id="field-chart"></div>
+    <div class="table-wrap" id="methods"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>DCF in detail</h2>
+    <div id="dcf-detail"></div>
+    <h3 style="margin-top:1.5rem">DCF value per share: discount rate against terminal growth</h3>
+    <div class="table-wrap" id="sens"></div>
+    <p class="note" id="reverse"></p>
+  </section>
+
+  <section class="tool-section">
+    <h2>Ratios</h2>
+    <div class="table-wrap" id="ratios"></div>
+  </section>
+
+  <section class="tool-section">
+    <h2>How to read this</h2>
+    <div class="two-col" style="grid-template-columns:minmax(0,1fr)">
+      <div class="note">
+        <p><strong>DCF.</strong> Free cash flow grows for the chosen number of years, then at the terminal rate forever, and everything is discounted at the WACC. Net debt is subtracted to get the value of the shares. The terminal value is usually most of the result, so small changes in the discount rate or terminal growth move it a lot. That is what the table shows.</p>
+        <p><strong>Reverse DCF.</strong> It runs the same model backwards: which first-years growth rate makes the DCF value equal to today&rsquo;s price. It is a good way to ask whether the market&rsquo;s expectations look realistic.</p>
+        <p><strong>Multiples.</strong> Value per share if the company traded at the peer P/E, EV/EBITDA or P/B. They tell you how the market prices similar firms, not what the company is worth.</p>
+        <p><strong>Graham.</strong> The Graham number is &radic;(22.5 &times; EPS &times; book value per share). The growth formula is EPS &times; (8.5 + 2g) &times; 4.4 / Y, with g the expected growth in percent and Y the AAA yield in percent. Both are rules of thumb from the 1930s&ndash;1970s.</p>
+        <p><strong>Dividend model.</strong> D&times;(1 + g) / (k<sub>e</sub> &minus; g). It only makes sense for firms that pay out a large share of earnings.</p>
+        <p><strong>WACC.</strong> The cost of equity comes from CAPM (risk-free rate + beta &times; equity risk premium). The weights of equity and debt use the market capitalisation and total debt, so changing the share price also moves the DCF slightly. You can type your own WACC instead.</p>
+        <p><strong>The verdict.</strong> It compares the price with the median of the fair values that could be computed. A price more than 15 % below the median is labelled undervalued, more than 15 % above overvalued. If the models disagree a lot, the label is weak evidence. A model is only as good as its inputs, and this is a study tool, not investment advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/charts.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -38,3 +38,8 @@
 .article pre { overflow-x: auto; padding: 1rem; background: var(--sunken); border-radius: 0.5rem; font-size: 0.9rem; }
 .article img { max-width: 100%; height: auto; }
 .article .eq { overflow-x: auto; text-align: center; margin: 1.25rem 0; font-size: 1.05rem; }
+
+/* Valuation form: two columns, compact headings. */
+.fields.vf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 1.25rem; }
+#form h3 { margin: 1.25rem 0 0.6rem; }
+#form h3:first-of-type { margin-top: 0; }
